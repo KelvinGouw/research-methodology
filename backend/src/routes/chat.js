@@ -40,16 +40,8 @@ router.post('/', async (req, res) => {
     });
   } catch (error) {
     console.error('Error in chat:', error);
-    const rawMsg = error?.message || '';
-    let userMsg = 'AI service unavailable. Please try again.';
-    if (rawMsg.includes('GEMINI_API_KEY')) {
-      userMsg = rawMsg;
-    } else if (rawMsg.includes('API_KEY_INVALID') || rawMsg.includes('API key not valid')) {
-      userMsg = 'API Key Gemini tidak valid. Harap periksa kembali GEMINI_API_KEY di backend/.env atau settings hosting.';
-    } else if (rawMsg.includes('RESOURCE_EXHAUSTED') || rawMsg.includes('quota')) {
-      userMsg = 'Quota API Gemini telah tercapai (rate limit). Silakan coba beberapa saat lagi.';
-    }
-    return res.status(500).json({ error: userMsg });
+    const rawMsg = error?.message || 'AI service error. Please try again.';
+    return res.status(500).json({ error: rawMsg });
   }
 });
 

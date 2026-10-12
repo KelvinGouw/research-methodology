@@ -2,9 +2,6 @@ import { GoogleGenerativeAI } from '@google/generative-ai';
 import dotenv from 'dotenv';
 
 dotenv.config();
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
 const SYSTEM_INSTRUCTION = `You are an AI programming assistant helping a student with a C programming task in an academic research experiment. 
 
 Your role:
@@ -29,33 +26,40 @@ Important guidelines:
  * @returns {Promise<string>} - AI response text
  */
 export const sendChatMessage = async (history, newMessage, taskId) => {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey || apiKey === 'your_gemini_api_key_here') {
-    throw new Error('GEMINI_API_KEY belum dikonfigurasi di backend/.env. Silakan dapatkan API Key gratis di Google AI Studio (https://aistudio.google.com) lalu isi ke file backend/.env.');
+    throw new Error('GEMINI_API_KEY belum dikonfigurasi di Environment Variables backend.');
   }
 
-  try {
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({
-      model: 'gemini-2.0-flash',
-      systemInstruction: SYSTEM_INSTRUCTION,
-    });
+  const genAI = new GoogleGenerativeAI(apiKey);
+  const modelsToTry = ['gemini-3.8-flash'];
+  let lastError = null;
 
-    const chat = model.startChat({
-      history: history || [],
-      generationConfig: {
-        maxOutputTokens: 1024,
-        temperature: 0.7,
-      },
-    });
+  for (const modelName of modelsToTry) {
+    try {
+      const model = genAI.getGenerativeModel({
+        model: modelName,
+        systemInstruction: SYSTEM_INSTRUCTION,
+      });
 
-    const result = await chat.sendMessage(newMessage);
-    const response = await result.response;
-    return response.text();
-  } catch (error) {
-    console.error('Gemini API error:', error);
-    throw new Error(`AI service error: ${error.message}`);
+      const chat = model.startChat({
+        history: history || [],
+        generationConfig: {
+          maxOutputTokens: 1024,
+          temperature: 0.7,
+        },
+      });
+
+      const result = await chat.sendMessage(newMessage);
+      const response = await result.response;
+      return response.text();
+    } catch (error) {
+      console.warn(`Gemini model ${modelName} failed:`, error.message);
+      lastError = error;
+    }
   }
+
+  throw new Error(`AI service error: ${lastError?.message || 'No response from AI'}`);
 };
 
 export default { sendChatMessage };
