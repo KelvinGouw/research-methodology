@@ -1,10 +1,7 @@
 {
   "version": 2,
+  "framework": "nextjs",
   "buildCommand": "npm run build",
   "outputDirectory": ".next",
-  "framework": "nextjs",
-  "installCommand": "npm ci",
-  "env": {
-    "NEXT_PUBLIC_API_URL": "@research_api_url"
-  }
+  "installCommand": "npm ci"
 }
