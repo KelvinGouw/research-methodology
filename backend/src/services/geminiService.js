@@ -32,7 +32,7 @@ export const sendChatMessage = async (history, newMessage, taskId) => {
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  const modelsToTry = ['gemini-3.8-flash'];
+  const modelsToTry = ['gemini-2.5-flash'];
   let lastError = null;
 
   for (const modelName of modelsToTry) {
