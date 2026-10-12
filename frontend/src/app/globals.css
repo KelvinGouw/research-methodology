@@ -107,22 +107,25 @@ h3 { font-size: 0.9rem; font-weight: 600; }
 }
 
 /* Form */
+/* Form */
 .input {
   width: 100%;
-  background: #fff;
+  background: var(--surface2);
   border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  padding: 0.625rem 0.875rem;
   color: var(--text);
   font-size: 0.9rem;
   font-family: 'Inter', sans-serif;
   outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
 }
 .input:focus {
   border-color: var(--primary);
-  outline: 2px solid rgba(37, 99, 235, 0.15);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
 }
-.input::placeholder { color: #aaa; }
+.input::placeholder { color: var(--text-muted); }
 
 /* Task layout */
 .task-layout {
@@ -273,19 +276,28 @@ h3 { font-size: 0.9rem; font-weight: 600; }
 
 .chat-input {
   flex: 1;
-  background: #fff;
+  background: var(--surface2);
   border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 0.4rem 0.625rem;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
   color: var(--text);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-family: 'Inter', sans-serif;
   outline: none;
   resize: none;
-  min-height: 34px;
-  max-height: 80px;
+  min-height: 38px;
+  max-height: 90px;
+  line-height: 1.4;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
 }
-.chat-input:focus { border-color: var(--ai-border); }
+.chat-input:focus {
+  border-color: var(--ai-border);
+  background: var(--bg);
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25);
+}
+.chat-input::placeholder {
+  color: var(--text-muted);
+}
 
 /* Timer */
 .timer {

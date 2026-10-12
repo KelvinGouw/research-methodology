@@ -54,8 +54,18 @@ export default function AISidebar({
       ];
       setMessages(prev => [...prev, { role: 'ai', text: data.response }]);
       onPromptSent();
-    } catch {
-      setMessages(prev => [...prev, { role: 'ai', text: 'Error: could not get a response. Try again.' }]);
+    } catch (err: unknown) {
+      let errMsg = 'Could not get a response. Try again.';
+      if (err instanceof Error) {
+        try {
+          const parsed = JSON.parse(err.message);
+          if (parsed.error) errMsg = parsed.error;
+          else errMsg = err.message;
+        } catch {
+          errMsg = err.message;
+        }
+      }
+      setMessages(prev => [...prev, { role: 'ai', text: `⚠️ Error: ${errMsg}` }]);
     } finally {
       setLoading(false);
     }
@@ -79,12 +89,13 @@ export default function AISidebar({
       if (part.startsWith('`') && part.endsWith('`')) {
         return (
           <code key={i} style={{
-            background: '#f1f5f9',
+            background: 'var(--surface2)',
             border: '1px solid var(--border)',
-            padding: '0 3px',
-            borderRadius: '2px',
+            color: '#93c5fd',
+            padding: '0.1rem 0.35rem',
+            borderRadius: '3px',
             fontFamily: 'JetBrains Mono, monospace',
-            fontSize: '0.72rem',
+            fontSize: '0.75rem',
           }}>
             {part.slice(1, -1)}
           </code>
