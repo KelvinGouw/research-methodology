@@ -29,7 +29,13 @@ Important guidelines:
  * @returns {Promise<string>} - AI response text
  */
 export const sendChatMessage = async (history, newMessage, taskId) => {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || apiKey === 'your_gemini_api_key_here') {
+    throw new Error('GEMINI_API_KEY belum dikonfigurasi di backend/.env. Silakan dapatkan API Key gratis di Google AI Studio (https://aistudio.google.com) lalu isi ke file backend/.env.');
+  }
+
   try {
+    const genAI = new GoogleGenerativeAI(apiKey);
     const model = genAI.getGenerativeModel({
       model: 'gemini-2.0-flash',
       systemInstruction: SYSTEM_INSTRUCTION,
