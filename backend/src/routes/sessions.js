@@ -47,16 +47,26 @@ router.post('/start', async (req, res) => {
 
     // Upsert session (allow restart if not yet submitted)
     const sessionId = uuidv4();
-    const result = await pool.query(`
+    await pool.query(`
       INSERT INTO task_sessions (id, participant_id, task_number, case_id, task_type, has_ai, started_at)
       VALUES ($1, $2, $3, $4, $5, $6, NOW())
       ON CONFLICT (participant_id, task_number)
-      DO UPDATE SET started_at = NOW(), submitted_at = NULL
+      DO UPDATE SET submitted_at = NULL
       RETURNING *
     `, [sessionId, participantId, taskNumber, task.caseId, task.type, task.hasAI]);
 
+    // Set started_at as late as possible — right before sending response —
+    // so the frontend timer starts as close to "task visible" as possible.
+    const startedAt = new Date();
+    const updateResult = await pool.query(`
+      UPDATE task_sessions
+      SET started_at = $1
+      WHERE participant_id = $2 AND task_number = $3
+      RETURNING *
+    `, [startedAt, participantId, taskNumber]);
+
     return res.status(201).json({
-      session: result.rows[0],
+      session: updateResult.rows[0],
       variant,
       caseId: task.caseId,
       caseTitle: task.title,

@@ -89,7 +89,10 @@ export default function TaskPage({ params }: { params: Promise<{ taskId: string 
         });
         setCode(data.starterCode);
         setSessionId(data.session.id);
-        setStartedAt(new Date(data.session.started_at));
+        // Use client-side "now" as the timer start — this fires the moment
+        // the task data arrives, so the 15-min countdown is not eaten by
+        // network round-trip or DB query time.
+        setStartedAt(new Date());
         setPhase('running');
       } catch {
         setError('Failed to load task. Please refresh the page.');
