@@ -198,7 +198,7 @@ h3 { font-size: 0.9rem; font-weight: 600; }
   display: flex;
   flex-direction: column;
   border-left: 2px solid var(--ai-border);
-  background: #fdfcff;
+  background: var(--surface);
   overflow: hidden;
 }
 
@@ -229,6 +229,7 @@ h3 { font-size: 0.9rem; font-weight: 600; }
   display: flex;
   flex-direction: column;
   gap: 0.625rem;
+  background: var(--bg);
 }
 
 .chat-msg {
