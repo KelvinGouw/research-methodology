@@ -212,7 +212,9 @@ export default function TaskPage({ params }: { params: Promise<{ taskId: string 
             <h3 style={{ marginBottom: '0.625rem', fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-muted)' }}>
               Test Cases
             </h3>
-            {(Array.isArray(result.testResults) ? result.testResults : []).map((tc, i) => (
+
+            {/* Coding task — flat array */}
+            {Array.isArray(result.testResults) && result.testResults.map((tc, i) => (
               <div key={i} className="test-result-item">
                 <span className={`badge ${tc.passed ? 'pass' : 'fail'}`}>
                   {tc.passed ? '✓' : '✗'}
@@ -225,6 +227,55 @@ export default function TaskPage({ params }: { params: Promise<{ taskId: string 
                 </span>
               </div>
             ))}
+
+            {/* Debugging task — { bugResults, regressionResults } */}
+            {!Array.isArray(result.testResults) && result.testResults && (() => {
+              const { bugResults = [], regressionResults = [] } = result.testResults as {
+                bugResults: { bugId: number; description: string; passed: boolean }[];
+                regressionResults: { passed: boolean }[];
+              };
+              return (
+                <>
+                  <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '0.4rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                    Bug Tests
+                  </p>
+                  {bugResults.map((tc, i) => (
+                    <div key={`bug-${i}`} className="test-result-item">
+                      <span className={`badge ${tc.passed ? 'pass' : 'fail'}`}>
+                        {tc.passed ? '✓' : '✗'}
+                      </span>
+                      <span style={{ color: 'var(--text-muted)', flex: 1 }}>
+                        {tc.description || `Bug ${tc.bugId ?? i + 1}`}
+                      </span>
+                      <span style={{ fontSize: '0.75rem', color: tc.passed ? 'var(--success)' : 'var(--error)', fontWeight: 500 }}>
+                        {tc.passed ? 'Fixed' : 'Not fixed'}
+                      </span>
+                    </div>
+                  ))}
+
+                  {regressionResults.length > 0 && (
+                    <>
+                      <p style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)', margin: '0.75rem 0 0.4rem', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                        Regression Tests
+                      </p>
+                      {regressionResults.map((tc, i) => (
+                        <div key={`reg-${i}`} className="test-result-item">
+                          <span className={`badge ${tc.passed ? 'pass' : 'fail'}`}>
+                            {tc.passed ? '✓' : '✗'}
+                          </span>
+                          <span style={{ color: 'var(--text-muted)', flex: 1 }}>
+                            Regression Test {i + 1}
+                          </span>
+                          <span style={{ fontSize: '0.75rem', color: tc.passed ? 'var(--success)' : 'var(--error)', fontWeight: 500 }}>
+                            {tc.passed ? 'Pass' : 'Fail'}
+                          </span>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                </>
+              );
+            })()}
           </div>
 
           {nextTask <= 4 ? (
