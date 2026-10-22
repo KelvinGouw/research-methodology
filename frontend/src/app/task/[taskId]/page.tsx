@@ -16,6 +16,7 @@ interface TaskConfig {
   title: string;
   caseId: number;
   problem: string;
+  pdfUrl: string | null;
 }
 
 interface SubmitResult {
@@ -84,6 +85,7 @@ export default function TaskPage({ params }: { params: Promise<{ taskId: string 
           title: data.caseTitle || TASK_TITLES[taskNumber] || `Task ${taskNumber}`,
           caseId: data.caseId,
           problem: data.problem || '',
+          pdfUrl: data.pdfUrl || null,
         });
         setCode(data.starterCode);
         setSessionId(data.session.id);
@@ -280,47 +282,57 @@ export default function TaskPage({ params }: { params: Promise<{ taskId: string 
         {/* Problem panel */}
         <div className="task-panel">
           <div className="panel-header">Problem Description</div>
-          <div className="panel-content" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', overflowY: 'auto' }}>
 
-            {/* AI badge */}
-            {hasAI && (
-              <div style={{
-                padding: '0.45rem 0.75rem',
-                background: '#dbeafe', borderRadius: '6px',
-                fontSize: '0.78rem', color: '#1d4ed8', fontWeight: 500,
-              }}>
-                🤖 AI Assistant is available — use the panel on the right
-              </div>
-            )}
+          {/* Notices area (AI badge + debugging notice) — always padded */}
+          {(hasAI || taskConfig?.taskType === 'debugging') && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', padding: '0.625rem 0.75rem', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
+              {hasAI && (
+                <div style={{
+                  padding: '0.4rem 0.65rem',
+                  background: '#dbeafe', borderRadius: '6px',
+                  fontSize: '0.78rem', color: '#1d4ed8', fontWeight: 500,
+                }}>
+                  🤖 AI Assistant is available — use the panel on the right
+                </div>
+              )}
+              {taskConfig?.taskType === 'debugging' && (
+                <div style={{
+                  padding: '0.5rem 0.65rem',
+                  border: '1px solid var(--border)',
+                  borderLeft: '3px solid var(--warning)',
+                  background: 'var(--surface)',
+                  fontSize: '0.78rem',
+                }}>
+                  <p style={{ fontWeight: 600, marginBottom: '0.2rem' }}>Debugging Task</p>
+                  <p style={{ color: 'var(--text-muted)', lineHeight: '1.5' }}>
+                    The starter code contains 3 bugs. Fix them without rewriting the program entirely.
+                    A bug counts as fixed only when its test passes AND regression tests still pass.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
 
-            {/* Debugging notice */}
-            {taskConfig?.taskType === 'debugging' && (
-              <div style={{
-                padding: '0.6rem 0.75rem',
-                border: '1px solid var(--border)',
-                borderLeft: '3px solid var(--warning)',
-                background: 'var(--surface)',
-                fontSize: '0.78rem',
-              }}>
-                <p style={{ fontWeight: 600, marginBottom: '0.2rem' }}>Debugging Task</p>
-                <p style={{ color: 'var(--text-muted)', lineHeight: '1.5' }}>
-                  The starter code contains 3 bugs. Fix them without rewriting the program entirely.
-                  A bug counts as fixed only when its test passes AND regression tests still pass.
+          {/* Problem content */}
+          {taskConfig?.pdfUrl ? (
+            <iframe
+              src={taskConfig.pdfUrl}
+              style={{ flex: 1, width: '100%', border: 'none', minHeight: 0 }}
+              title={`Soal ${taskConfig.title}`}
+            />
+          ) : (
+            <div className="panel-content" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', overflowY: 'auto' }}>
+              {taskConfig?.problem ? (
+                <div style={{ fontSize: '0.82rem', whiteSpace: 'pre-wrap', lineHeight: '1.7', color: 'var(--text)', fontFamily: 'inherit' }}>
+                  {taskConfig.problem}
+                </div>
+              ) : (
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                  Loading problem statement…
                 </p>
-              </div>
-            )}
-
-            {/* Problem statement */}
-            {taskConfig?.problem ? (
-              <div style={{ fontSize: '0.82rem', whiteSpace: 'pre-wrap', lineHeight: '1.7', color: 'var(--text)', fontFamily: 'inherit' }}>
-                {taskConfig.problem}
-              </div>
-            ) : (
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                Loading problem statement…
-              </p>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Editor panel */}

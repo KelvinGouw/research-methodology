@@ -53,13 +53,13 @@ int main(void) {
     scanf("%d", &x);
     int left = 0, right = n - 1;
     int answer = -1;
-    while (left < right) {          /* Bug 1: should be left <= right */
+    while (left < right) {
         int mid = (left + right) / 2;
         if (a[mid] == x) {
             answer = mid;
-            right = mid + 1;        /* Bug 2: should be right = mid - 1 to find FIRST */
+            right = mid + 1;
         } else if (a[mid] < x) {
-            left = mid;             /* Bug 3: should be left = mid + 1 */
+            left = mid;
         } else {
             right = mid - 1;
         }
@@ -84,15 +84,15 @@ int main(void) {
     scanf("%d", &x);
     int left = 0, right = n - 1;
     int answer = -1;
-    while (left < right) {          /* Bug 1: should be left <= right */
+    while (left < right) {
         int mid = (left + right + 1) / 2;
         if (a[mid] == x) {
             answer = mid;
-            left = mid;             /* Bug 2: should be left = mid + 1 to find LAST */
+            left = mid;
         } else if (a[mid] < x) {
             left = mid + 1;
         } else {
-            right = mid;            /* Bug 3: should be right = mid - 1 */
+            right = mid;
         }
     }
     printf("%d\\n", answer);
@@ -103,30 +103,30 @@ int main(void) {
 
 // Case 1: ascending sort test cases
 const CASE1_TESTS = [
-  { input: '6\n8 3 5 1 9 2\n',            expectedOutput: '1 2 3 5 8 9\n',            description: 'Sample: 6 unsorted' },
-  { input: '5\n10 4 7 2 6\n',             expectedOutput: '2 4 6 7 10\n',             description: 'Basic 5 elements' },
-  { input: '1\n42\n',                      expectedOutput: '42\n',                      description: 'Single element' },
-  { input: '4\n-3 -1 -5 -2\n',            expectedOutput: '-5 -3 -2 -1\n',            description: 'All negative' },
-  { input: '5\n1 2 3 4 5\n',              expectedOutput: '1 2 3 4 5\n',              description: 'Already sorted' },
-  { input: '5\n5 4 3 2 1\n',              expectedOutput: '1 2 3 4 5\n',              description: 'Reverse sorted' },
-  { input: '6\n3 3 1 1 2 2\n',            expectedOutput: '1 1 2 2 3 3\n',            description: 'Duplicates' },
+  { input: '6\n8 3 5 1 9 2\n', expectedOutput: '1 2 3 5 8 9\n', description: 'Sample: 6 unsorted' },
+  { input: '5\n10 4 7 2 6\n', expectedOutput: '2 4 6 7 10\n', description: 'Basic 5 elements' },
+  { input: '1\n42\n', expectedOutput: '42\n', description: 'Single element' },
+  { input: '4\n-3 -1 -5 -2\n', expectedOutput: '-5 -3 -2 -1\n', description: 'All negative' },
+  { input: '5\n1 2 3 4 5\n', expectedOutput: '1 2 3 4 5\n', description: 'Already sorted' },
+  { input: '5\n5 4 3 2 1\n', expectedOutput: '1 2 3 4 5\n', description: 'Reverse sorted' },
+  { input: '6\n3 3 1 1 2 2\n', expectedOutput: '1 1 2 2 3 3\n', description: 'Duplicates' },
   { input: '3\n-1000000000 0 1000000000\n', expectedOutput: '-1000000000 0 1000000000\n', description: 'Boundary values' },
-  { input: '4\n0 -1 0 1\n',               expectedOutput: '-1 0 0 1\n',               description: 'Zeros and negatives' },
-  { input: '7\n7 6 5 4 3 2 1\n',          expectedOutput: '1 2 3 4 5 6 7\n',          description: 'Larger reverse sorted' },
+  { input: '4\n0 -1 0 1\n', expectedOutput: '-1 0 0 1\n', description: 'Zeros and negatives' },
+  { input: '7\n7 6 5 4 3 2 1\n', expectedOutput: '1 2 3 4 5 6 7\n', description: 'Larger reverse sorted' },
 ];
 
 // Case 2: descending sort test cases
 const CASE2_TESTS = [
-  { input: '5\n10 4 7 2 6\n',             expectedOutput: '10 7 6 4 2\n',             description: 'Sample: 5 unsorted' },
-  { input: '6\n8 3 5 1 9 2\n',            expectedOutput: '9 8 5 3 2 1\n',            description: 'Basic 6 elements' },
-  { input: '1\n42\n',                      expectedOutput: '42\n',                      description: 'Single element' },
-  { input: '4\n-3 -1 -5 -2\n',            expectedOutput: '-1 -2 -3 -5\n',            description: 'All negative' },
-  { input: '5\n5 4 3 2 1\n',              expectedOutput: '5 4 3 2 1\n',              description: 'Already reverse-sorted' },
-  { input: '5\n1 2 3 4 5\n',              expectedOutput: '5 4 3 2 1\n',              description: 'Ascending input' },
-  { input: '6\n3 3 1 1 2 2\n',            expectedOutput: '3 3 2 2 1 1\n',            description: 'Duplicates' },
+  { input: '5\n10 4 7 2 6\n', expectedOutput: '10 7 6 4 2\n', description: 'Sample: 5 unsorted' },
+  { input: '6\n8 3 5 1 9 2\n', expectedOutput: '9 8 5 3 2 1\n', description: 'Basic 6 elements' },
+  { input: '1\n42\n', expectedOutput: '42\n', description: 'Single element' },
+  { input: '4\n-3 -1 -5 -2\n', expectedOutput: '-1 -2 -3 -5\n', description: 'All negative' },
+  { input: '5\n5 4 3 2 1\n', expectedOutput: '5 4 3 2 1\n', description: 'Already reverse-sorted' },
+  { input: '5\n1 2 3 4 5\n', expectedOutput: '5 4 3 2 1\n', description: 'Ascending input' },
+  { input: '6\n3 3 1 1 2 2\n', expectedOutput: '3 3 2 2 1 1\n', description: 'Duplicates' },
   { input: '3\n-1000000000 0 1000000000\n', expectedOutput: '1000000000 0 -1000000000\n', description: 'Boundary values' },
-  { input: '4\n0 -1 0 1\n',               expectedOutput: '1 0 0 -1\n',               description: 'Zeros and negatives' },
-  { input: '7\n1 2 3 4 5 6 7\n',          expectedOutput: '7 6 5 4 3 2 1\n',          description: 'Larger ascending input' },
+  { input: '4\n0 -1 0 1\n', expectedOutput: '1 0 0 -1\n', description: 'Zeros and negatives' },
+  { input: '7\n1 2 3 4 5 6 7\n', expectedOutput: '7 6 5 4 3 2 1\n', description: 'Larger ascending input' },
 ];
 
 // Case 3: first occurrence binary search
@@ -155,9 +155,9 @@ const CASE3_BUG_TESTS = [
   },
 ];
 const CASE3_REGRESSION = [
-  { input: '5\n1 2 3 4 5\n6\n',           expectedOutput: '-1\n' },
-  { input: '6\n1 1 1 2 2 3\n1\n',         expectedOutput: '0\n' },
-  { input: '3\n1 2 3\n2\n',               expectedOutput: '1\n' },
+  { input: '5\n1 2 3 4 5\n6\n', expectedOutput: '-1\n' },
+  { input: '6\n1 1 1 2 2 3\n1\n', expectedOutput: '0\n' },
+  { input: '3\n1 2 3\n2\n', expectedOutput: '1\n' },
 ];
 
 // Case 4: last occurrence binary search
@@ -185,9 +185,9 @@ const CASE4_BUG_TESTS = [
   },
 ];
 const CASE4_REGRESSION = [
-  { input: '5\n1 2 3 4 5\n6\n',           expectedOutput: '-1\n' },
-  { input: '6\n1 1 1 2 2 3\n1\n',         expectedOutput: '2\n' },
-  { input: '3\n1 2 3\n2\n',               expectedOutput: '1\n' },
+  { input: '5\n1 2 3 4 5\n6\n', expectedOutput: '-1\n' },
+  { input: '6\n1 1 1 2 2 3\n1\n', expectedOutput: '2\n' },
+  { input: '3\n1 2 3\n2\n', expectedOutput: '1\n' },
 ];
 
 // ─── TASK DEFINITIONS ────────────────────────────────────────────────────────
@@ -205,6 +205,7 @@ export const caseDefinitions = {
     category: 'productivity',
     title: 'Case 1 – Sortir Nilai dari Kecil ke Besar (Ascending Sort)',
     problem: `Buat program C yang membaca N bilangan bulat dan mencetak seluruh bilangan dalam urutan menaik (non-decreasing).\n\nInput: Baris pertama: integer N. Baris kedua: N integer dipisahkan spasi.\nOutput: N integer yang sudah terurut menaik, dipisahkan satu spasi, diakhiri enter.\nConstraints: 1 ≤ N ≤ 100000; -10^9 ≤ A[i] ≤ 10^9.\nTarget kompleksitas: O(N log N) worst-case.\nPASTIKAN TIDAK ADA SPASI BERLEBIH DAN DIAKHIRI DENGAN ENTER`,
+    pdfUrl: '/tasks/Case 1 - RM.pdf',
     timeLimit: 15,
     language: 'c',
     starterCode: SORT_STARTER,
@@ -219,6 +220,7 @@ export const caseDefinitions = {
     category: 'productivity',
     title: 'Case 2 – Sortir Nilai dari Besar ke Kecil (Descending Sort)',
     problem: `Buat program C yang membaca N bilangan bulat dan mencetak seluruh bilangan dalam urutan menurun (non-increasing).\n\nInput: Baris pertama: integer N. Baris kedua: N integer dipisahkan spasi.\nOutput: N integer yang sudah terurut menurun, dipisahkan satu spasi, diakhiri enter.\nConstraints: 1 ≤ N ≤ 100000; -10^9 ≤ A[i] ≤ 10^9.\nTarget kompleksitas: O(N log N) worst-case.\nPASTIKAN TIDAK ADA SPASI BERLEBIH DAN DIAKHIRI DENGAN ENTER`,
+    pdfUrl: '/tasks/Case 2 - RM.pdf',
     timeLimit: 15,
     language: 'c',
     starterCode: SORT_STARTER,
@@ -233,6 +235,7 @@ export const caseDefinitions = {
     category: 'debugging',
     title: 'Case 3 – Perbaiki Binary Search untuk Kemunculan Pertama',
     problem: `Program berikut seharusnya mencari indeks kemunculan PERTAMA dari target X dalam array yang sudah terurut menaik. Jika X tidak ada, program harus mencetak -1. Perbaiki bug pada program yang diberikan.\n\nInput: N, kemudian N integer terurut menaik, kemudian target X.\nOutput: Indeks zero-based dari kemunculan pertama X, atau -1 jika X tidak ditemukan.\nConstraints: 1 ≤ N ≤ 100000; -10^9 ≤ A[i] ≤ 10^9.\nPASTIKAN TIDAK ADA SPASI BERLEBIH DAN DIAKHIRI DENGAN ENTER`,
+    pdfUrl: '/tasks/Case 3 - RM.pdf',
     timeLimit: 15,
     language: 'c',
     starterCode: CASE3_BUGGY,
@@ -248,6 +251,7 @@ export const caseDefinitions = {
     category: 'debugging',
     title: 'Case 4 – Perbaiki Binary Search untuk Kemunculan Terakhir',
     problem: `Program berikut seharusnya mencari indeks kemunculan TERAKHIR dari target X dalam array yang sudah terurut menaik. Jika X tidak ada, program harus mencetak -1. Perbaiki bug pada program yang diberikan.\n\nInput: N, kemudian N integer terurut menaik, kemudian target X.\nOutput: Indeks zero-based dari kemunculan terakhir X, atau -1 jika X tidak ditemukan.\nConstraints: 1 ≤ N ≤ 100000; -10^9 ≤ A[i] ≤ 10^9.\nPASTIKAN TIDAK ADA SPASI BERLEBIH DAN DIAKHIRI DENGAN ENTER`,
+    pdfUrl: '/tasks/Case 4 - RM.pdf',
     timeLimit: 15,
     language: 'c',
     starterCode: CASE4_BUGGY,
@@ -265,15 +269,15 @@ export const caseDefinitions = {
 export const VARIANTS = {
   A: [
     { slot: 1, caseId: 1, hasAI: false },
-    { slot: 2, caseId: 2, hasAI: true  },
+    { slot: 2, caseId: 2, hasAI: true },
     { slot: 3, caseId: 3, hasAI: false },
-    { slot: 4, caseId: 4, hasAI: true  },
+    { slot: 4, caseId: 4, hasAI: true },
   ],
   B: [
     { slot: 1, caseId: 2, hasAI: false },
-    { slot: 2, caseId: 1, hasAI: true  },
+    { slot: 2, caseId: 1, hasAI: true },
     { slot: 3, caseId: 4, hasAI: false },
-    { slot: 4, caseId: 3, hasAI: true  },
+    { slot: 4, caseId: 3, hasAI: true },
   ],
 };
 

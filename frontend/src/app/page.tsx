@@ -32,7 +32,7 @@ export default function IdentityPage() {
         <div style={{ marginBottom: '1.5rem' }}>
           <h1>Research Experiment</h1>
           <p style={{ color: 'var(--text-muted)', marginTop: '0.25rem', fontSize: '0.875rem' }}>
-            AI-Assisted Programming Study — Participant Registration
+            AI-Assisted Programming Study Participant Registration
           </p>
         </div>
 

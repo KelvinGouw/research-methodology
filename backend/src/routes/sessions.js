@@ -61,6 +61,7 @@ router.post('/start', async (req, res) => {
       caseId: task.caseId,
       caseTitle: task.title,
       problem: task.problem,
+      pdfUrl: task.pdfUrl || null,
       starterCode: task.starterCode,
       taskType: task.type,
       hasAI: task.hasAI,
