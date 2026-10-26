@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { getAdminResults, getAdminSummary, getAdminParticipants } from '@/lib/api';
+import { getAdminResults, getAdminSummary, getAdminParticipants, getAdminParticipantDetail } from '@/lib/api';
 
 interface FlatRow {
   participant_id: string;
@@ -47,6 +47,33 @@ interface ParticipantRow {
   submitted_tasks: number[];
 }
 
+interface SessionDetail {
+  id: string;
+  task_number: number;
+  case_id: number;
+  task_type: string;
+  has_ai: boolean;
+  started_at: string;
+  submitted_at: string | null;
+  completion_time_minutes: number | null;
+  is_timed_out: boolean;
+  submitted_code: string | null;
+  tests_passed: number | null;
+  tests_total: number | null;
+  task_completeness: number | null;
+  bugs_fixed: number | null;
+  regression_passed: boolean | null;
+  loc: number | null;
+  complexity_classification: string | null;
+  complexity_target_met: boolean | null;
+  ai_prompt_count: number;
+}
+
+interface ParticipantDetail {
+  participant: ParticipantRow;
+  sessions: SessionDetail[];
+}
+
 type Tab = 'overview' | 'participants' | 'flat' | 'summary';
 
 const CASE_NAMES: Record<number, string> = {
@@ -64,6 +91,12 @@ export default function AdminPage() {
   const [meta, setMeta] = useState<{ totalParticipants: number; totalRecords: number; variantCounts: { A: number; B: number } } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  // Code viewer state
+  const [selectedParticipant, setSelectedParticipant] = useState<ParticipantDetail | null>(null);
+  const [codeViewerOpen, setCodeViewerOpen] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [activeCodeTab, setActiveCodeTab] = useState(1);
 
   const [adminKey, setAdminKey] = useState('');
   const [keyInput, setKeyInput] = useState('');
@@ -100,6 +133,25 @@ export default function AdminPage() {
     setAdminKey(stored);
     loadData(stored || undefined);
   }, []);
+
+  const openCodeViewer = async (participantId: string) => {
+    setDetailLoading(true);
+    setCodeViewerOpen(true);
+    setActiveCodeTab(1);
+    try {
+      const data = await getAdminParticipantDetail(participantId, adminKey || undefined);
+      setSelectedParticipant(data);
+    } catch {
+      setSelectedParticipant(null);
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const closeCodeViewer = () => {
+    setCodeViewerOpen(false);
+    setSelectedParticipant(null);
+  };
 
   const exportCSV = () => {
     if (!flatData.length) return;
@@ -201,6 +253,7 @@ export default function AdminPage() {
   }
 
   return (
+    <>
     <div style={styles.page}>
       {/* Header */}
       <div style={styles.header}>
@@ -357,7 +410,7 @@ export default function AdminPage() {
               <table style={styles.table}>
                 <thead>
                   <tr>
-                    {['Name', 'Variant', 'Tasks Submitted', 'Registered At'].map(h => (
+                    {['Name', 'Variant', 'Tasks Submitted', 'Registered At', 'Code'].map(h => (
                       <th key={h} style={styles.th}>{h}</th>
                     ))}
                   </tr>
@@ -393,6 +446,24 @@ export default function AdminPage() {
                       </td>
                       <td style={{ ...styles.td, fontFamily: 'monospace', fontSize: '0.78rem' }}>
                         {new Date(p.created_at).toLocaleString()}
+                      </td>
+                      <td style={styles.td}>
+                        <button
+                          id={`view-code-${p.id}`}
+                          onClick={() => openCodeViewer(p.id)}
+                          style={{
+                            padding: '0.25rem 0.625rem',
+                            background: '#1e3a5f',
+                            color: '#93c5fd',
+                            border: '1px solid #2563eb',
+                            borderRadius: 5,
+                            fontSize: '0.75rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          📄 View Code
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -439,6 +510,136 @@ export default function AdminPage() {
         </div>
       )}
     </div>
+
+    {/* ── Code Viewer Modal ── */}
+    {codeViewerOpen && (
+      <div
+        id="code-viewer-modal"
+        onClick={closeCodeViewer}
+        style={{
+          position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          zIndex: 1000, padding: '1rem',
+        }}
+      >
+        <div
+          onClick={e => e.stopPropagation()}
+          style={{
+            background: '#0f172a', borderRadius: 12, width: '100%', maxWidth: 860,
+            maxHeight: '90vh', display: 'flex', flexDirection: 'column',
+            border: '1px solid #1e293b', overflow: 'hidden',
+          }}
+        >
+          {/* Modal header */}
+          <div style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            padding: '1rem 1.25rem', borderBottom: '1px solid #1e293b', flexShrink: 0,
+          }}>
+            <div>
+              <p style={{ fontWeight: 700, color: '#f1f5f9', margin: 0, fontSize: '1rem' }}>
+                📄 Submitted Code — {selectedParticipant?.participant.name ?? '…'}
+              </p>
+              {selectedParticipant && (
+                <p style={{ color: '#64748b', fontSize: '0.75rem', margin: '0.15rem 0 0' }}>
+                  Variant {selectedParticipant.participant.variant} · Registered {new Date(selectedParticipant.participant.created_at).toLocaleString()}
+                </p>
+              )}
+            </div>
+            <button
+              id="close-code-viewer-btn"
+              onClick={closeCodeViewer}
+              style={{ background: 'none', border: 'none', color: '#64748b', fontSize: '1.25rem', cursor: 'pointer' }}
+            >
+              ✕
+            </button>
+          </div>
+
+          {detailLoading ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', padding: '3rem', color: '#64748b' }}>
+              <span style={styles.spinner} /> Loading code…
+            </div>
+          ) : !selectedParticipant ? (
+            <div style={{ padding: '2rem', color: '#ef4444', textAlign: 'center' }}>Failed to load participant data.</div>
+          ) : (
+            <>
+              {/* Task tabs */}
+              <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid #1e293b', flexShrink: 0 }}>
+                {[1, 2, 3, 4].map(n => {
+                  const sess = selectedParticipant.sessions.find(s => s.task_number === n);
+                  const submitted = !!sess?.submitted_at;
+                  return (
+                    <button
+                      key={n}
+                      id={`code-tab-${n}`}
+                      onClick={() => setActiveCodeTab(n)}
+                      style={{
+                        flex: 1, padding: '0.6rem', background: 'transparent', border: 'none',
+                        borderBottom: activeCodeTab === n ? '2px solid #6366f1' : '2px solid transparent',
+                        color: activeCodeTab === n ? '#a5b4fc' : submitted ? '#94a3b8' : '#475569',
+                        fontWeight: activeCodeTab === n ? 700 : 500,
+                        fontSize: '0.8rem', cursor: 'pointer',
+                      }}
+                    >
+                      Task {n} {submitted ? '✓' : '–'}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Code panel */}
+              {(() => {
+                const sess = selectedParticipant.sessions.find(s => s.task_number === activeCodeTab);
+                if (!sess) return (
+                  <div style={{ padding: '2rem', color: '#64748b', textAlign: 'center' }}>No session found for Task {activeCodeTab}.</div>
+                );
+                if (!sess.submitted_at) return (
+                  <div style={{ padding: '2rem', color: '#64748b', textAlign: 'center' }}>Task {activeCodeTab} was not submitted yet.</div>
+                );
+                return (
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                    {/* Metrics bar */}
+                    <div style={{
+                      display: 'flex', gap: '1rem', padding: '0.625rem 1.25rem',
+                      background: '#1e293b', flexWrap: 'wrap', flexShrink: 0,
+                    }}>
+                      {[
+                        ['Type', sess.task_type],
+                        ['AI', sess.has_ai ? 'Yes' : 'No'],
+                        ['LOC', sess.loc ?? '—'],
+                        ['Tests', sess.tests_passed != null ? `${sess.tests_passed}/${sess.tests_total}` : '—'],
+                        sess.task_type === 'coding'
+                          ? ['Complexity', sess.complexity_classification ?? '—']
+                          : ['Bugs Fixed', sess.bugs_fixed ?? '—'],
+                        ['AI Prompts', sess.ai_prompt_count],
+                        ['Time (min)', sess.completion_time_minutes ?? '—'],
+                        ['Timed Out', sess.is_timed_out ? 'Yes' : 'No'],
+                      ].map(([label, val]) => (
+                        <span key={String(label)} style={{ fontSize: '0.72rem', color: '#94a3b8' }}>
+                          <span style={{ color: '#64748b' }}>{label}: </span>
+                          <strong style={{ color: '#cbd5e1' }}>{String(val)}</strong>
+                        </span>
+                      ))}
+                    </div>
+                    {/* Code block */}
+                    <div style={{ flex: 1, overflowY: 'auto', padding: '1rem 1.25rem' }}>
+                      <pre style={{
+                        margin: 0, fontFamily: '"Fira Code", "Cascadia Code", monospace',
+                        fontSize: '0.8rem', color: '#e2e8f0', lineHeight: '1.6',
+                        whiteSpace: 'pre-wrap', wordBreak: 'break-word',
+                      }}>
+                        {sess.submitted_code || '(no code recorded)'}
+                      </pre>
+                    </div>
+                  </div>
+                );
+              })()}
+            </>
+          )}
+        </div>
+      </div>
+    )}
+  </div>
+  </>  
   );
 }
 

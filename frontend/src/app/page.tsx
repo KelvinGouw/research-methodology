@@ -6,6 +6,7 @@ import { registerParticipant } from '@/lib/api';
 export default function IdentityPage() {
   const router = useRouter();
   const [name, setName] = useState('');
+  const [consent, setConsent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -58,6 +59,37 @@ export default function IdentityPage() {
               />
             </div>
 
+            {/* Consent checkbox */}
+            <div style={{ marginBottom: '1rem' }}>
+              <label
+                htmlFor="consent-checkbox"
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: '0.625rem',
+                  cursor: 'pointer',
+                  fontSize: '0.8rem',
+                  color: 'var(--text-muted)',
+                  lineHeight: '1.5',
+                }}
+              >
+                <input
+                  id="consent-checkbox"
+                  type="checkbox"
+                  checked={consent}
+                  onChange={e => setConsent(e.target.checked)}
+                  disabled={loading}
+                  style={{ marginTop: '0.15rem', flexShrink: 0, accentColor: 'var(--primary)' }}
+                />
+                <span>
+                  I voluntarily agree to participate in this research study. I understand that
+                  my submitted code, task completion time, and interaction data will be collected
+                  and used solely for academic research purposes. Data will be stored securely
+                  and reported only in anonymised, aggregate form.
+                </span>
+              </label>
+            </div>
+
             {error && (
               <p style={{ color: 'var(--error)', fontSize: '0.8rem', marginBottom: '0.75rem' }}>
                 {error}
@@ -68,7 +100,7 @@ export default function IdentityPage() {
               className="btn btn-primary"
               type="submit"
               id="start-btn"
-              disabled={loading || !name.trim()}
+              disabled={loading || !name.trim() || !consent}
               style={{ width: '100%', justifyContent: 'center' }}
             >
               {loading ? (
